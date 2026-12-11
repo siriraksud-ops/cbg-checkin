@@ -32,8 +32,8 @@
   .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
   .chip{font-size:12.5px;padding:4px 10px;border-radius:99px;background:#EAF3FA;color:var(--blue);font-weight:500}
   .chip.ok{background:#E3F1EA;color:var(--green)}.chip.warn{background:#FDECE2;color:var(--red)}
-  .tabs{display:grid;grid-template-columns:1fr 1fr;background:#E9E2D5;border-radius:14px;padding:4px;margin-bottom:12px}
-  .tabs button{border:0;background:none;padding:10px;border-radius:11px;font:inherit;font-weight:600;color:var(--gray);cursor:pointer}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#E9E2D5;border-radius:14px;padding:4px;margin-bottom:12px}
+  .tabs button{border:0;background:none;padding:10px 2px;font-size:14px;border-radius:11px;font:inherit;font-weight:600;color:var(--gray);cursor:pointer}
   .tabs button.on{background:var(--card);color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed var(--line)}
   .row:first-child{border-top:0;padding-top:0}
@@ -62,6 +62,21 @@
   .spin{width:34px;height:34px;border:3px solid var(--sky);border-top-color:var(--blue);border-radius:50%;animation:s 1s linear infinite;margin:0 auto 12px}
   @keyframes s{to{transform:rotate(360deg)}}
   .hide{display:none!important}
+  .f{margin-top:12px}.f>label:not(.selfie){display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
+  select,input[type=date],input[type=time]{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;color:var(--navy);-webkit-appearance:none;appearance:none;min-height:46px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>div{min-width:0}
+  .two label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .seg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 4px;font:inherit;font-size:14px;color:var(--gray);cursor:pointer}
+  .seg button.on{border-color:var(--blue);background:#EAF3FA;color:var(--blue);font-weight:600}
+  .bal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .bal div{background:#F6FAFD;border:1px solid #DCEAF5;border-radius:12px;padding:8px;text-align:center}
+  .bal b{display:block;font-size:22px;color:var(--blue)}.bal span{font-size:12px;color:var(--gray)}
+  .sum{margin-top:12px;padding:10px 12px;border-radius:12px;background:#EAF3FA;color:var(--blue);font-weight:600;font-size:14.5px;text-align:center}
+  .docbox{min-height:90px}
+  h3{font-size:15px;margin-bottom:8px}
+  .hist .row .t{font-size:13.5px}
+
   .demo{position:fixed;top:8px;right:8px;background:var(--navy);color:#fff;font-size:11px;padding:3px 8px;border-radius:99px;opacity:.8}
 </style>
 </head>
@@ -94,9 +109,9 @@
       <div class="chips" id="chips"></div>
     </div>
 
-    <div class="tabs"><button id="tIn" class="on">เข้างาน</button><button id="tOut">ออกงาน</button></div>
+    <div class="tabs"><button id="tIn" class="on">เข้างาน</button><button id="tOut">ออกงาน</button><button id="tLv">ขอลา</button><button id="tOt">ขอ OT</button></div>
 
-    <div class="card">
+    <div class="card" id="cardAtt">
       <div class="row"><div class="ic">📍</div><div class="t">ตำแหน่งของคุณ<small id="gpsTxt">กำลังหาพิกัด…</small></div><div class="st wait" id="gpsSt">…</div></div>
       <div class="row"><div class="ic">🕘</div><div class="t" id="timeLbl">กะวันนี้<small id="shiftTxt"></small></div><div class="st" id="timeSt"></div></div>
       <div class="row" style="display:block">
@@ -112,6 +127,39 @@
       <div id="goMsg" class="msg"></div>
     </div>
     <button id="btnRefresh" class="btn ghost">↻ หาพิกัดใหม่</button>
+
+    <!-- ขอลา -->
+    <div id="cardLv" class="hide">
+      <div class="card"><h3>วันลาคงเหลือปีนี้</h3><div class="bal" id="lvBal"><div><span>กำลังโหลด…</span></div></div></div>
+      <div class="card">
+        <h3>ยื่นใบลา</h3>
+        <div class="f"><label>ประเภทการลา</label><select id="lvType"></select></div>
+        <div class="f"><label>ช่วงเวลา</label><div class="seg" id="lvPart"><button class="on" data-v="เต็มวัน">เต็มวัน</button><button data-v="ครึ่งเช้า">ครึ่งเช้า</button><button data-v="ครึ่งบ่าย">ครึ่งบ่าย</button></div></div>
+        <div class="f two"><div><label>วันเริ่ม</label><input type="date" id="lvStart"></div><div id="lvEndBox"><label>วันสิ้นสุด</label><input type="date" id="lvEnd"></div></div>
+        <div class="sum" id="lvSum">–</div>
+        <div class="f hide" id="lvDocF"><label id="lvDocLbl">แนบรูปเอกสาร</label>
+          <label class="selfie docbox" id="lvDocBox"><span id="lvDocHint">แตะเพื่อถ่าย/เลือกรูป</span><input id="lvDoc" type="file" accept="image/*" class="hide"></label></div>
+        <div class="f"><label>เหตุผล</label><textarea id="lvReason" placeholder="เช่น ไม่สบาย / ธุระครอบครัว"></textarea></div>
+        <button id="btnLv" class="btn" disabled>ส่งใบลา</button>
+        <div id="lvMsg" class="msg"></div>
+      </div>
+      <div class="card hist"><h3>ใบลาล่าสุด</h3><div id="lvHist"></div></div>
+    </div>
+
+    <!-- ขอ OT ล่วงหน้า -->
+    <div id="cardOt" class="hide">
+      <div class="card">
+        <h3>ขอ OT ล่วงหน้า / ทำงานวันหยุด</h3>
+        <p class="sub">OT ที่ทำต่อจากกะวันนี้ ขอได้ตอนกดออกงานเช่นกัน</p>
+        <div class="f"><label>วันที่</label><input type="date" id="otDate"></div>
+        <div class="f two"><div><label>เริ่ม</label><input type="time" id="otStart"></div><div><label>สิ้นสุด</label><input type="time" id="otEnd"></div></div>
+        <div class="sum" id="otSum">–</div>
+        <div class="f"><label>เหตุผล/งานที่ทำ</label><textarea id="otReason2" placeholder="เช่น ตรวจนับสต็อก"></textarea></div>
+        <button id="btnOt" class="btn" disabled>ส่งคำขอ OT</button>
+        <div id="otMsg" class="msg"></div>
+      </div>
+      <div class="card hist"><h3>คำขอ OT ล่าสุด</h3><div id="otHist"></div></div>
+    </div>
   </div>
 
   <!-- ผลลัพธ์ -->
@@ -136,7 +184,9 @@
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const DEMO = q.has('demo');
-let mode = q.get('a') === 'out' ? 'out' : 'in';
+const MODES = ['in', 'out', 'leave', 'ot'];
+let mode = MODES.indexOf(q.get('a')) > 0 ? q.get('a') : 'in';
+let F = null, lvPart = 'เต็มวัน', lvDoc = '';
 let idToken = '', P = null, pos = null, photo = '', busy = false, avatar = '';
 
 function show(v) { ['vLoad', 'vReg', 'vMain', 'vDone', 'vErr'].forEach(x => $(x).classList.toggle('hide', x !== v)); }
@@ -163,7 +213,7 @@ async function start() {
       await liff.init({ liffId: LIFF_ID });
       if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
       const lp = new URLSearchParams(location.search);           // LIFF ส่ง ?a= ต่อมาหลัง init
-      if (lp.get('a') === 'out') mode = 'out';
+      if (MODES.indexOf(lp.get('a')) > 0) mode = lp.get('a');
       idToken = liff.getIDToken();
       try { const pr = await liff.getProfile(); avatar = pr.pictureUrl || ''; } catch (e) {}
     }
@@ -193,8 +243,10 @@ function setProfile(r) {
   $('av').innerHTML = avatar ? `<img src="${avatar}" alt="">` : (e.nick || e.name || '?').slice(0, 1);
   $('empName').textContent = e.name + (e.nick ? ` (${e.nick})` : '');
   $('empSub').textContent = `${e.code} · ${e.branches.map(b => b.name).join(', ') || (e.unrestricted ? 'ไม่จำกัดพื้นที่' : '-')}`;
-  if (!r.today && r.open) mode = 'out';                // กะข้ามวันที่ยังไม่ออก
-  if (r.today && r.today.in && !r.today.out && q.get('a') !== 'in') mode = 'out';
+  if (mode === 'in' && q.get('a') !== 'in') {
+    if (!r.today && r.open) mode = 'out';                // กะข้ามวันที่ยังไม่ออก
+    if (r.today && r.today.in && !r.today.out) mode = 'out';
+  }
   show('vMain'); setMode(mode); locate();
 }
 
@@ -211,7 +263,11 @@ function curShift() { return mode === 'out' && P.open ? (P.openShift || P.shift)
 
 function setMode(m) {
   mode = m;
-  $('tIn').classList.toggle('on', m === 'in'); $('tOut').classList.toggle('on', m === 'out');
+  const att = m === 'in' || m === 'out';
+  [['tIn', 'in'], ['tOut', 'out'], ['tLv', 'leave'], ['tOt', 'ot']].forEach(([id, v]) => $(id).classList.toggle('on', m === v));
+  $('cardAtt').classList.toggle('hide', !att); $('btnRefresh').classList.toggle('hide', !att);
+  $('cardLv').classList.toggle('hide', m !== 'leave'); $('cardOt').classList.toggle('hide', m !== 'ot');
+  if (!att) { chips(); loadForms(); return; }
   $('btnGo').textContent = m === 'in' ? 'ยืนยันเข้างาน' : 'ยืนยันออกงาน';
   $('btnGo').classList.toggle('out', m === 'out');
   $('goMsg').textContent = '';
@@ -219,13 +275,15 @@ function setMode(m) {
 }
 $('tIn').onclick = () => setMode('in');
 $('tOut').onclick = () => setMode('out');
+$('tLv').onclick = () => setMode('leave');
+$('tOt').onclick = () => setMode('ot');
 
 // ---------- นาฬิกา / กะ / OT ----------
 function tick() {
   const d = new Date();
   $('clk').textContent = d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
   $('dateTh').textContent = d.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  if (!P) return;
+  if (!P || (mode !== 'in' && mode !== 'out')) return;
   const sh = curShift();
   if (!sh || !sh.start) { $('shiftTxt').textContent = 'ไม่มีกะ (วันหยุด/ไม่ได้จัดตาราง)'; $('timeSt').textContent = ''; $('otBox').classList.add('hide'); return; }
   $('shiftTxt').textContent = `${sh.name} ${sh.start}–${sh.end}${sh.crosses ? ' (ข้ามวัน)' : ''}`;
@@ -332,7 +390,7 @@ async function done(r) {
     $('dTitle').textContent = 'บันทึกออกงานแล้ว';
     $('dSub').textContent = `ขอบคุณคุณ${name} เดินทางกลับปลอดภัยนะครับ`;
     kv.push(['เข้า–ออก', `${r.inTime}–${r.time}`], ['ชั่วโมงทำงาน', r.hours + ' ชม.']);
-    if (r.otHours) kv.push(['OT', `${r.otHours} ชม. (${r.otId} รออนุมัติ)`]);
+    if (r.otHours) kv.push(['OT', `${r.otHours} ชม. (${r.otId} ${r.otStatus || 'รออนุมัติ'})`]);
     text = `👋 ออกงาน ${r.time} · ทำงาน ${r.hours} ชม.` + (r.otHours ? ` · ขอ OT ${r.otHours} ชม. (${r.otId})` : '');
   }
   $('dKv').innerHTML = kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
@@ -340,6 +398,145 @@ async function done(r) {
   if (!DEMO && liff.isInClient()) { try { await liff.sendMessages([{ type: 'text', text }]); } catch (e) {} }
 }
 $('btnClose').onclick = () => { if (!DEMO && liff.isInClient()) liff.closeWindow(); else window.close(); };
+
+// ---------- ขอลา / ขอ OT ----------
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const thD = ymd => { if (!ymd) return ''; const [y, m, d] = ymd.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }); };
+const addD = (ymd, n) => { const [y, m, d] = ymd.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d + n));
+  return t.toISOString().slice(0, 10); };
+const stCls = s => s === 'อนุมัติ' ? 'ok' : (s === 'ไม่อนุมัติ' || s === 'ยกเลิก') ? 'bad' : 'wait';
+
+async function loadForms(force) {
+  if (F && !force) return renderForms();
+  $('lvMsg').textContent = $('otMsg').textContent = '';
+  try {
+    const r = await api('forms');
+    if (!r.ok) { $(mode === 'ot' ? 'otMsg' : 'lvMsg').textContent = r.error; return; }
+    const first = !F; F = r; F.off = new Set(r.offDays);
+    if (first) initForms();
+    renderForms();
+  } catch (e) { $(mode === 'ot' ? 'otMsg' : 'lvMsg').textContent = e.message; }
+}
+
+function initForms() {
+  $('lvType').innerHTML = F.types.map(t => `<option>${esc(t.name)}</option>`).join('');
+  const tmr = addD(F.today, 1);
+  $('lvStart').value = $('lvEnd').value = tmr; $('lvStart').min = $('lvEnd').min = addD(F.today, -30);
+  $('otDate').value = F.today; $('otDate').min = F.today;
+  $('otStart').value = (F.shift && F.shift.end) || '17:30';
+  $('otEnd').value = (F.shift && F.shift.end) ? addHm(F.shift.end, 120) : '19:30';
+}
+const addHm = (hm, add) => { const m = (hm2min(hm) + add + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+
+function renderForms() {
+  $('lvBal').innerHTML = F.balances.filter(b => !b.unlimited).map(b =>
+    `<div><b>${b.left}</b><span>${esc(b.type)}<br>จาก ${b.quota} วัน${b.pending ? ` · รอ ${b.pending}` : ''}</span></div>`).join('') || '<div><span>-</span></div>';
+  $('lvHist').innerHTML = F.leaves.length ? F.leaves.map(l => `<div class="row"><div class="t">${esc(l.type)} ${l.days} วัน
+      <small>${esc(l.id)} · ${thD(l.start)}${l.end !== l.start ? ' – ' + thD(l.end) : ''}${l.part && l.part !== 'เต็มวัน' ? ' (' + esc(l.part) + ')' : ''}</small></div>
+      <div class="st ${stCls(l.status)}">${esc(l.status)}</div></div>`).join('') : '<p class="sub">ยังไม่มีใบลา</p>';
+  $('otHist').innerHTML = F.ots.length ? F.ots.map(o => `<div class="row"><div class="t">OT ${esc(o.hours)} ชม.
+      <small>${esc(o.id)} · ${thD(o.date)} ${esc(o.start)}–${esc(o.end)}</small></div>
+      <div class="st ${stCls(o.status)}">${esc(o.status)}</div></div>`).join('') : '<p class="sub">ยังไม่มีคำขอ OT</p>';
+  calcLv(); calcOt();
+}
+
+function lvDays() {
+  const s = $('lvStart').value, e = lvPart === 'เต็มวัน' ? $('lvEnd').value : s;
+  if (!s || !e || e < s) return null;
+  if (lvPart !== 'เต็มวัน') return F.off.has(s) ? 0 : 0.5;
+  let n = 0; for (let d = s; d <= e; d = addD(d, 1)) if (!F.off.has(d)) n++;
+  return n;
+}
+function calcLv() {
+  if (!F) return;
+  const t = F.types.find(x => x.name === $('lvType').value), days = lvDays();
+  const bal = F.balances.find(b => b.type === (t && t.name));
+  let txt = '–', err = '';
+  if (days === null) err = 'วันสิ้นสุดต้องไม่ก่อนวันเริ่ม';
+  else if (days === 0) err = 'วันที่เลือกเป็นวันหยุดทั้งหมด';
+  else {
+    txt = `ลา ${days} วันทำการ` + (bal && !bal.unlimited ? ` · คงเหลือหลังลา ${bal.left - days} วัน` : '');
+    if (bal && !bal.unlimited && days > bal.left) err = `${t.name} คงเหลือไม่พอ (เหลือ ${bal.left} วัน)`;
+  }
+  $('lvSum').textContent = txt;
+  const needDoc = t && t.docMinDays !== null && days >= t.docMinDays;
+  $('lvDocF').classList.toggle('hide', !needDoc);
+  if (needDoc) $('lvDocLbl').textContent = `แนบรูปเอกสาร (จำเป็นสำหรับ${t.name} ${t.docMinDays >= 1 ? t.docMinDays + ' วันขึ้นไป' : ''})`;
+  $('lvMsg').textContent = err;
+  $('btnLv').disabled = busy || !!err || !$('lvReason').value.trim() || (needDoc && !lvDoc);
+}
+['lvType', 'lvStart', 'lvEnd'].forEach(id => $(id).onchange = () => {
+  if (id === 'lvStart' && $('lvEnd').value < $('lvStart').value) $('lvEnd').value = $('lvStart').value;
+  calcLv(); });
+$('lvReason').oninput = calcLv;
+$('lvPart').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  lvPart = b.dataset.v; $('lvPart').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  $('lvEndBox').classList.toggle('hide', lvPart !== 'เต็มวัน'); calcLv(); };
+$('lvDoc').onchange = e => resizeImg(e.target.files[0], 1280, url => {
+  lvDoc = url; $('lvDocBox').querySelectorAll('img,.re').forEach(x => x.remove()); $('lvDocHint').classList.add('hide');
+  $('lvDocBox').insertAdjacentHTML('afterbegin', `<img src="${url}" alt="doc"><span class="re">เปลี่ยนรูป</span>`); calcLv(); });
+
+function resizeImg(f, max, cb) {
+  if (!f) return; const img = new Image();
+  img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); cb(c.toDataURL('image/jpeg', 0.75)); };
+  img.src = URL.createObjectURL(f);
+}
+
+$('btnLv').onclick = async () => {
+  busy = true; calcLv(); $('btnLv').textContent = 'กำลังส่ง…';
+  try {
+    const r = await api('leave', { type: $('lvType').value, part: lvPart, start: $('lvStart').value,
+      end: lvPart === 'เต็มวัน' ? $('lvEnd').value : $('lvStart').value, reason: $('lvReason').value.trim(), doc: lvDoc });
+    if (!r.ok) { $('lvMsg').textContent = r.error; return; }
+    F = null; lvDoc = ''; $('lvReason').value = '';
+    $('lvDocBox').querySelectorAll('img,.re').forEach(x => x.remove()); $('lvDocHint').classList.remove('hide');
+    const when = r.start === r.end ? thD(r.start) + (r.part !== 'เต็มวัน' ? ` (${r.part})` : '') : `${thD(r.start)} – ${thD(r.end)}`;
+    finish('📝', 'ส่งใบลาแล้ว', `รอ${r.sentTo}อนุมัติ ระบบจะแจ้งผลทาง LINE`,
+      [['เลขที่', r.id], ['ประเภท', r.type], ['วันที่', when], ['จำนวน', r.days + ' วัน']].concat(r.left === null ? [] : [['คงเหลือ', r.left + ' วัน']]),
+      `📝 ขอ${r.type} ${when} (${r.days} วัน) เลขที่ ${r.id}`);
+  } catch (e) { $('lvMsg').textContent = e.message; }
+  finally { busy = false; $('btnLv').textContent = 'ส่งใบลา'; if (F) calcLv(); }
+};
+
+function otHours() {
+  const s = $('otStart').value, e = $('otEnd').value; if (!s || !e) return 0;
+  let m = hm2min(e) - hm2min(s); if (m <= 0) m += 1440;
+  return Math.floor(m / 30) * 30 / 60;
+}
+function calcOt() {
+  if (!F) return;
+  const h = otHours(), d = $('otDate').value, off = F.off.has(d);
+  $('otSum').textContent = h ? `${h} ชม. · ${off ? 'ทำงานวันหยุด' : 'OT วันทำงาน'}` : '–';
+  let err = '';
+  if (!d || d < F.today) err = 'เลือกวันที่ตั้งแต่วันนี้เป็นต้นไป';
+  else if (h < 0.5) err = 'ช่วงเวลาสั้นเกินไป (ขั้นต่ำ 30 นาที)';
+  $('otMsg').textContent = err;
+  $('btnOt').disabled = busy || !!err || !$('otReason2').value.trim();
+}
+['otDate', 'otStart', 'otEnd'].forEach(id => $(id).onchange = calcOt);
+$('otReason2').oninput = calcOt;
+$('btnOt').onclick = async () => {
+  busy = true; calcOt(); $('btnOt').textContent = 'กำลังส่ง…';
+  try {
+    const r = await api('otRequest', { date: $('otDate').value, start: $('otStart').value, end: $('otEnd').value, reason: $('otReason2').value.trim() });
+    if (!r.ok) { $('otMsg').textContent = r.error; return; }
+    F = null; $('otReason2').value = '';
+    finish('🕘', 'ส่งคำขอ OT แล้ว', 'รอหัวหน้าอนุมัติ ระบบจะแจ้งผลทาง LINE',
+      [['เลขที่', r.id], ['วันที่', thD(r.date)], ['เวลา', `${r.start}–${r.end}`], ['ชั่วโมง', r.hours + ' ชม.'], ['ประเภท', r.type]],
+      `🕘 ขอ OT ${thD(r.date)} ${r.start}–${r.end} (${r.hours} ชม.) เลขที่ ${r.id}`);
+  } catch (e) { $('otMsg').textContent = e.message; }
+  finally { busy = false; $('btnOt').textContent = 'ส่งคำขอ OT'; if (F) calcOt(); }
+};
+
+async function finish(icon, title, sub, kv, text) {
+  $('dIcon').textContent = icon; $('dTitle').textContent = title; $('dSub').textContent = sub;
+  $('dKv').innerHTML = kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  show('vDone');
+  if (!DEMO && liff.isInClient()) { try { await liff.sendMessages([{ type: 'text', text }]); } catch (e) {} }
+}
 
 // ---------- โหมดตัวอย่าง (?demo=1) ----------
 function demoApi(action, d) {
@@ -351,6 +548,16 @@ function demoApi(action, d) {
     if (action === 'profile' && st === 'reg') return ok({ ok: true, needRegister: true });
     if (action === 'profile' || action === 'register') return ok({ ok: true, emp, shift, openShift: shift, date: '', time: '',
       today: st === 'out' ? { in: '08:41', status: 'สาย', out: '' } : null, open: st === 'out' ? { in: '08:41' } : null });
+    if (action === 'forms') return ok({ ok: true, emp, today: '2026-12-08', shift,
+      types: [{ name: 'ลาป่วย', quota: 30, docMinDays: 3 }, { name: 'ลากิจ', quota: 3, docMinDays: null }, { name: 'ลาพักร้อน', quota: 6, docMinDays: null }, { name: 'ลาไม่รับค่าจ้าง', quota: 0, docMinDays: null }],
+      offDays: ['2026-12-05', '2026-12-06', '2026-12-10', '2026-12-12', '2026-12-13', '2026-12-19', '2026-12-20', '2026-12-26', '2026-12-27', '2026-12-31'],
+      balances: [{ type: 'ลาป่วย', quota: 30, used: 2, pending: 0, left: 28 }, { type: 'ลากิจ', quota: 3, used: 1, pending: 0, left: 2 },
+        { type: 'ลาพักร้อน', quota: 6, used: 1, pending: 1, left: 4 }, { type: 'ลาไม่รับค่าจ้าง', quota: 0, left: 0, unlimited: true }],
+      leaves: [{ id: 'LV-0003', type: 'ลาพักร้อน', start: '2026-12-18', end: '2026-12-18', part: 'เต็มวัน', days: 1, status: 'รออนุมัติ' },
+        { id: 'LV-0001', type: 'ลาป่วย', start: '2026-11-03', end: '2026-11-04', part: 'เต็มวัน', days: 2, status: 'อนุมัติ' }],
+      ots: [{ id: 'OT-0002', date: '2026-12-05', start: '17:30', end: '19:30', hours: 2, status: 'อนุมัติ' }] });
+    if (action === 'leave') return ok({ ok: true, id: 'LV-0004', type: d.type, start: d.start, end: d.end, part: d.part, days: 1, left: 1, sentTo: 'หัวหน้า' });
+    if (action === 'otRequest') return ok({ ok: true, id: 'OT-0003', date: d.date, start: d.start, end: d.end, hours: 2, type: 'OT วันทำงาน' });
     if (action === 'checkin') return ok({ ok: true, time: '08:41', status: 'สาย', late: 11, branch: 'HQ', dist: 31 });
     if (action === 'checkout') return ok({ ok: true, time: '18:45', inTime: '08:41', hours: 9.07, otHours: d.requestOT ? 1 : 0, otId: d.requestOT ? 'OT-0001' : '' });
   }, 250));
